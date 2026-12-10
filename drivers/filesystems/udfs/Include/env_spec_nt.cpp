@@ -197,8 +197,8 @@ MyGlobalAlloc(
         // Initialize some heap
         hGlobalHeap = RtlCreateHeap( HEAP_GROWABLE,    // Flags
                                          NULL,              // HeapBase
-                                         0,                 // ReserveSize
-                                         0,                 // CommitSize
+                                         PAGE_SIZE,         // ReserveSize
+                                         PAGE_SIZE,         // CommitSize
                                          NULL,              // Lock
                                          NULL );            // Parameters
         if(!hGlobalHeap || hGlobalHeap == (HANDLE)(-1)) {
