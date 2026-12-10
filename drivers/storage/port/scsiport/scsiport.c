@@ -1595,6 +1595,11 @@ ScsiPortNotification(IN SCSI_NOTIFICATION_TYPE NotificationType, IN PVOID HwDevi
 
     /* Request a DPC after we're done with the interrupt */
     DeviceExtension->InterruptData.Flags |= SCSI_PORT_NOTIFICATION_NEEDED;
+
+    /* For interrupt-less miniports (InterruptCount == 0), the ISR never fires
+     * to queue the DPC, so request it directly here. */
+    if (DeviceExtension->InterruptCount == 0)
+        IoRequestDpc(DeviceExtension->Common.DeviceObject, NULL, NULL);
 }
 
 /*
@@ -2108,9 +2113,7 @@ SpiAdapterControl(PDEVICE_OBJECT DeviceObject,
     /* Schedule an active request */
     InterlockedIncrement(&DeviceExtension->ActiveRequestCounter );
     KeAcquireSpinLock(&DeviceExtension->SpinLock, &CurrentIrql);
-    KeSynchronizeExecution(DeviceExtension->Interrupt[0],
-                           ScsiPortStartPacket,
-                           DeviceObject);
+    SPI_SYNCHRONIZE_EXECUTION(DeviceExtension, ScsiPortStartPacket, DeviceObject);
     KeReleaseSpinLock(&DeviceExtension->SpinLock, CurrentIrql);
 
     return DeallocateObjectKeepRegisters;
@@ -2254,9 +2257,8 @@ ScsiPortIoTimer(PDEVICE_OBJECT DeviceObject,
         if (DeviceExtension->TimerCount == 0)
         {
             /* Timeout, process it */
-            if (KeSynchronizeExecution(DeviceExtension->Interrupt[0],
-                                       SpiProcessTimeout,
-                                       DeviceExtension->Common.DeviceObject))
+            if (SPI_SYNCHRONIZE_EXECUTION(DeviceExtension, SpiProcessTimeout,
+                    DeviceExtension->Common.DeviceObject))
             {
                 DPRINT("Error happened during processing timeout, but nothing critical\n");
             }
@@ -2312,9 +2314,8 @@ ScsiPortIoTimer(PDEVICE_OBJECT DeviceObject,
                 ResetParams.PathId = LunExtension->PathId;
                 ResetParams.DeviceExtension = DeviceExtension;
 
-                if (!KeSynchronizeExecution(DeviceExtension->Interrupt[0],
-                                            SpiResetBus,
-                                            &ResetParams))
+                if (!SPI_SYNCHRONIZE_EXECUTION(DeviceExtension, SpiResetBus,
+                        &ResetParams))
                 {
                     DPRINT1("Reset failed\n");
                 }
@@ -3034,8 +3035,7 @@ ScsiPortAllocateAdapterChannel(IN PDEVICE_OBJECT DeviceObject,
     DeviceExtension->MapRegisterBase = MapRegisterBase;
 
     /* Start pending request */
-    KeSynchronizeExecution(DeviceExtension->Interrupt[0],
-        ScsiPortStartPacket, DeviceObject);
+    SPI_SYNCHRONIZE_EXECUTION(DeviceExtension, ScsiPortStartPacket, DeviceObject);
 
     /* Release spinlock we took */
     KeReleaseSpinLock(&DeviceExtension->SpinLock, Irql);

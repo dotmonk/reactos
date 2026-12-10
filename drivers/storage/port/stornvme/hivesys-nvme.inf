@@ -1,0 +1,23 @@
+; PROJECT:     ReactOS NVMe Storport Miniport (Neptune driver #2, slice N1)
+; PURPOSE:     Registry wiring fragment, merged by mkhive with stock
+;              registry.inf + setupreg.inf. Mirrors the storahci wiring:
+;              - CriticalDeviceDatabase PCI#CC_010802 -> stornvme (generic
+;                NVM class: QEMU nvme + Kingston SNV3S1000G 2646:5028)
+;              - Services\stornvme (boot start, SCSI Miniport) so the kernel
+;                actually calls DriverEntry (IopInitializeBuiltinDriver skips
+;                drivers with no service key SILENTLY).
+; NOTE: single backslashes only — mkhive SEGFAULTS on double-backslash
+; key paths (AGENTS.md lesson 2026-10-12).
+[Version]
+Signature = "$Windows NT$"
+
+[AddReg]
+
+HKLM,"SYSTEM\CurrentControlSet\Control\CriticalDeviceDatabase\PCI#CC_010802","Service",0x00000000,"stornvme"
+HKLM,"SYSTEM\CurrentControlSet\Control\CriticalDeviceDatabase\PCI#CC_010802","ClassGUID",0x00000000,"{4D36E96A-E325-11CE-BFC1-08002BE10318}"
+
+HKLM,"SYSTEM\CurrentControlSet\Services\stornvme","ErrorControl",0x00010001,0x00000001
+HKLM,"SYSTEM\CurrentControlSet\Services\stornvme","Group",0x00000000,"SCSI Miniport"
+HKLM,"SYSTEM\CurrentControlSet\Services\stornvme","ImagePath",0x00020000,"system32\drivers\stornvme.sys"
+HKLM,"SYSTEM\CurrentControlSet\Services\stornvme","Start",0x00010001,0x00000000
+HKLM,"SYSTEM\CurrentControlSet\Services\stornvme","Type",0x00010001,0x00000001

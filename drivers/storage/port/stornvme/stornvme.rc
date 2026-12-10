@@ -1,0 +1,35 @@
+// stornvme.rc - Version resource for stornvme.sys
+
+#include <winver.h>
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION 0,4,17,0
+ PRODUCTVERSION 0,4,17,0
+ FILEFLAGSMASK 0x3fL
+#ifdef _DEBUG
+ FILEFLAGS 0x1L
+#else
+ FILEFLAGS 0x0L
+#endif
+ FILEOS 0x40004L
+ FILETYPE 0x3L
+ FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904E4"
+        BEGIN
+            VALUE "FileDescription", "ReactOS NVMe Storport Miniport Driver\0"
+            VALUE "FileVersion", "0.4.17\0"
+            VALUE "InternalName", "stornvme.sys\0"
+            VALUE "LegalCopyright", "Copyright (C) ReactOS Project\0"
+            VALUE "OriginalFilename", "stornvme.sys\0"
+            VALUE "ProductName", "ReactOS\0"
+            VALUE "ProductVersion", "0.4.17\0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1252
+    END
+END

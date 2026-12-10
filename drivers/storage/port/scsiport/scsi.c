@@ -1285,9 +1285,8 @@ TryAgain:
     Context.InterruptData = &InterruptData;
     Context.DeviceExtension = DeviceExtension;
 
-    if (!KeSynchronizeExecution(DeviceExtension->Interrupt[0],
-                                SpiSaveInterruptData,
-                                &Context))
+    if (!SPI_SYNCHRONIZE_EXECUTION(DeviceExtension, SpiSaveInterruptData,
+            &Context))
     {
         /* Nothing - just return (don't forget to release the spinlock */
         KeReleaseSpinLockFromDpcLevel(&DeviceExtension->SpinLock);
@@ -1775,9 +1774,8 @@ ScsiPortStartIo(
 
     KeAcquireSpinLockAtDpcLevel(&DeviceExtension->SpinLock);
 
-    if (!KeSynchronizeExecution(DeviceExtension->Interrupt[0],
-                                ScsiPortStartPacket,
-                                DeviceObject))
+    if (!SPI_SYNCHRONIZE_EXECUTION(DeviceExtension, ScsiPortStartPacket,
+            DeviceObject))
     {
         DPRINT("Synchronization failed!\n");
 

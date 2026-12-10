@@ -374,15 +374,10 @@ FdoCallHWInitialize(
     if (DeviceExtension->HwInterrupt == NULL ||
         (PortConfig->BusInterruptLevel == 0 && PortConfig->BusInterruptVector == 0))
     {
-        /* No interrupts */
+        /* No interrupts — polled miniport */
         DeviceExtension->InterruptCount = 0;
 
-        DPRINT1("Interrupt Count: 0\n");
-
-        UNIMPLEMENTED;
-
-        /* This code path will ALWAYS crash so stop it now */
-        __debugbreak();
+        DPRINT1("Interrupt Count: 0 (polled miniport)\n");
     }
     else
     {
@@ -484,8 +479,7 @@ FdoCallHWInitialize(
     /* Call HwInitialize at DISPATCH_LEVEL */
     KeRaiseIrql(DISPATCH_LEVEL, &OldIrql);
 
-    if (!KeSynchronizeExecution(
-            DeviceExtension->Interrupt[0], DeviceExtension->HwInitialize,
+    if (!SPI_SYNCHRONIZE_EXECUTION(DeviceExtension, DeviceExtension->HwInitialize,
             DeviceExtension->MiniPortDeviceExtension))
     {
         DPRINT1("HwInitialize() failed!\n");

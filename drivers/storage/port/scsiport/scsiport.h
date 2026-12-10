@@ -25,6 +25,15 @@
 
 #define MAX_SG_LIST 17
 
+/* Synchronize execution helper for interrupt-less miniports.
+ * When InterruptCount == 0, Interrupt[0] is NULL and KeSynchronizeExecution
+ * would crash. In that case run the synchronized routine directly at the
+ * current IRQL (DISPATCH_LEVEL). Otherwise forward to KeSynchronizeExecution. */
+#define SPI_SYNCHRONIZE_EXECUTION(DeviceExtension, Routine, Context) \
+    ((DeviceExtension)->InterruptCount == 0 \
+        ? (Routine)(Context) \
+        : KeSynchronizeExecution((DeviceExtension)->Interrupt[0], (Routine), (Context)))
+
 /* Flags */
 #define SCSI_PORT_DEVICE_BUSY            0x00001
 #define SCSI_PORT_LU_ACTIVE              0x00002
